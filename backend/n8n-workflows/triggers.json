@@ -1,0 +1,188 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "trackLastMessageId": true
+        }
+      },
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "5ebf2f0b-825f-49f8-bd09-4481d23a7c56",
+      "name": "Email Trigger (IMAP)",
+      "credentials": {
+        "imap": {
+          "id": "TDLtyfxbtJZPH6p5",
+          "name": "Zoho Mail (In)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "emails",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "sender",
+              "fieldValue": "={{ $json.from }}"
+            },
+            {
+              "fieldId": "subject",
+              "fieldValue": "={{ $json.subject }}"
+            },
+            {
+              "fieldId": "body",
+              "fieldValue": "={{ $json.textPlain }}"
+            },
+            {
+              "fieldId": "sent_date",
+              "fieldValue": "={{ $json.date }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c5a43a50-61aa-4857-bb74-a45e3a97b08d",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "rp1A8k2fuxsh4QFe",
+          "name": "Supabase (emails)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ad63b249-b6ba-45df-87b1-a51023e65233",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        16,
+        208
+      ],
+      "id": "40f91c32-df02-4c53-a3a8-44f775a17707",
+      "name": "Webhook",
+      "webhookId": "ad63b249-b6ba-45df-87b1-a51023e65233"
+    },
+    {
+      "parameters": {
+        "fromEmail": "=paraslehana@zohomail.in",
+        "toEmail": "={{ $json.body.to }}",
+        "subject": "={{ $json.body.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.body.text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "d76f784c-1992-44f2-a769-cbcc2bbecdd4",
+      "name": "Send email",
+      "webhookId": "8191e377-be2f-47fa-af93-8b5d4202b925",
+      "credentials": {
+        "smtp": {
+          "id": "UyZK2r2lmZSHEnct",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Email Trigger (IMAP)": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Send email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": {
+    "node:Email Trigger (IMAP)": {
+      "lastMessageUid": 11
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "host": "lehana.app.n8n.cloud",
+            "user-agent": "node",
+            "content-length": "121",
+            "accept": "*/*",
+            "accept-encoding": "gzip, br",
+            "accept-language": "*",
+            "cache-control": "no-cache",
+            "cdn-loop": "cloudflare; loops=1; subreqs=1",
+            "cf-connecting-ip": "35.172.76.248",
+            "cf-ew-via": "15",
+            "cf-ipcountry": "US",
+            "cf-ray": "97aee4268151c994-IAD",
+            "cf-visitor": "{\"scheme\":\"https\"}",
+            "cf-worker": "n8n.cloud",
+            "content-type": "application/json",
+            "pragma": "no-cache",
+            "sec-fetch-mode": "cors",
+            "x-forwarded-for": "35.172.76.248, 172.68.245.122",
+            "x-forwarded-host": "lehana.app.n8n.cloud",
+            "x-forwarded-port": "443",
+            "x-forwarded-proto": "https",
+            "x-forwarded-server": "traefik-prod-users-gwc-3-6db8488cf7-g62vb",
+            "x-is-trusted": "yes",
+            "x-real-ip": "35.172.76.248",
+            "x-v0-dev": "true",
+            "x-vercel-id": "bom1::j8h5d-1757171405540-128e26002b77"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "from": "support@lehanamailer.com",
+            "to": "alice@example.com",
+            "subject": "Re: General query about subscription",
+            "text": "Hi"
+          },
+          "webhookUrl": "https://lehana.app.n8n.cloud/webhook-test/ad63b249-b6ba-45df-87b1-a51023e65233",
+          "executionMode": "test"
+        }
+      }
+    ]
+  },
+  "triggerCount": 2,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
